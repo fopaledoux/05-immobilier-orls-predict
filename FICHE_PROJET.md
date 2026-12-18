@@ -15,8 +15,8 @@ Aider un particulier ou un agent immobilier à estimer le prix d'un bien dans le
 ## 3. Métrique cible
 
 - Métrique principale : erreur absolue médiane en %
-- Seuil d'acceptation : fixé au jour 2, après le modèle de référence
-- Justification : lisible par le métier, comparable entre un studio et une grande maison, peu sensible aux ventes atypiques
+- Seuil d'acceptation : Un modèle est accepté si son erreur médiane est ≤ 18 % sur le test 2025 et si la couverture de la fourchette est entre 0,75 et 0,85.
+- Justification : Notre Ridge de référence est à 19,11 % et notre meilleur modèle à 16,55 %. Un seuil entre les deux montre que le modèle fait mieux que la référence. La couverture est déjà bonne sur nos 4 runs (0,81 environ)
 
 ## 4. Stratégie de déploiement envisagée
 
