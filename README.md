@@ -98,7 +98,7 @@ uv run pytest
 
 ```
 data/         données brutes et préparées (DVC)
-src/          préparation, puis entraînement et dérive
+src/          train_mlflow.py, register_best.py
 app/          service FastAPI
 docker/       Dockerfile et docker-compose
 monitoring/   Prometheus, Grafana, Alertmanager
@@ -107,15 +107,49 @@ params.yaml   paramètres du pipeline
 dvc.yaml      étapes du pipeline
 ```
 
-## Jour 2 (Farouck)
 
-- [ ] `uv add scikit-learn mlflow`
-- [ ] `src/train.py` : modèle de référence, puis gradient boosting ou random forest
-- [ ] Fourchette à 80 % (régression quantile ou prédiction conforme)
-- [ ] Runs MLflow : paramètres, métriques, artefacts
-- [ ] Modèle enregistré dans le Model Registry avec l'alias `@staging`
-- [ ] Étape `train` ajoutée à `dvc.yaml`, section `train` dans `params.yaml`
-- [ ] Fixer le seuil d'acceptation et compléter ce README
+## Suivi des expériences (MLflow)
+
+Lancer le serveur (à laisser ouvert) :
+
+```powershell
+uv run mlflow server --host 127.0.0.1 --port 5000 --backend-store-uri sqlite:///mlflow.db
+```
+
+Interface : http://127.0.0.1:5000. Expérience : `immobilier-loiret`.
+
+Entraîner un modèle (un run nommé par commande) :
+
+```powershell
+uv run python -m src.train_mlflow --model hgb --learning-rate 0.05 --max-iter 500 --run-name hgb-lr005-it500
+```
+
+Chaque run enregistre les hyperparamètres, le commit Git (`git_commit`), la version des données (`dvc_data_hash` pour `data/raw`, `dvc_processed_hash` pour `data/processed`), les métriques (RMSE, MAE, R², erreur médiane en %, part à moins de 20 %, couverture de la fourchette à 80 %), les graphiques prédit/réel et résidus, et le modèle.
+
+### Résultats (test 2025)
+
+| Run | Modèle | Erreur médiane (%) | RMSE (€) | MAE (€) | R² | Couverture 80 % |
+|---|---|---|---|---|---|---|
+| `ridge-reference` | Ridge (référence) | 19,11 | 67 537 | 42 226 | 0,588 | 0,815 |
+| `rf-300-d20` | Random forest | 17,33 | 61 932 | 39 574 | 0,653 | 0,816 |
+| `hgb-lr005-it500` | Gradient boosting | 16,55 | 58 841 | 37 550 | 0,687 | 0,812 |
+| `hgb-lr01-it300-d8` | Gradient boosting | 16,70 | 58 802 | 37 583 | 0,687 | 0,810 |
+
+**Seuil d'acceptation :** erreur médiane ≤ 18 % et couverture entre 75 et 85 %.
+
+### Model Registry
+
+Enregistrer le meilleur run (plus petite erreur médiane) avec l'alias `@staging` :
+
+```powershell
+uv run python -m src.register_best
+```
+
+Modèle `immobilier-loiret`, version 1 (`@staging`), issu du run `hgb-lr005-it500`. Il se charge avec `models:/immobilier-loiret@staging`.
+
+MLflow est local : `mlflow.db` et `mlartifacts/` ne sont pas versionnés. Sur un autre PC, relancer le serveur, les runs, puis `register_best`.
+
+## Reste à faire (Jour 2)
+
+- [ ] Étape `train` ajoutée à `dvc.yaml`, section `train` dans `params.yaml` (facultatif)
 - [ ] `uv run dvc push`, puis commit et push
-
-MLflow en local n'est pas partagé par Git : chaque PC régénère ses runs en relançant le pipeline.
