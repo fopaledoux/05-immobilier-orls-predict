@@ -98,7 +98,7 @@ uv run pytest
 
 ```
 data/         données brutes et préparées (DVC)
-src/          train_mlflow.py, register_best.py
+src/          train_mlflow.py, register_best.py, prepare.py
 app/          service FastAPI
 docker/       Dockerfile et docker-compose
 monitoring/   Prometheus, Grafana, Alertmanager
@@ -148,8 +148,3 @@ uv run python -m src.register_best
 Modèle `immobilier-loiret`, version 1 (`@staging`), issu du run `hgb-lr005-it500`. Il se charge avec `models:/immobilier-loiret@staging`.
 
 MLflow est local : `mlflow.db` et `mlartifacts/` ne sont pas versionnés. Sur un autre PC, relancer le serveur, les runs, puis `register_best`.
-
-## Reste à faire (Jour 2)
-
-- [ ] Étape `train` ajoutée à `dvc.yaml`, section `train` dans `params.yaml` (facultatif)
-- [ ] `uv run dvc push`, puis commit et push

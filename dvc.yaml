@@ -9,3 +9,8 @@ stages:
       - prepare
     outs:
       - data/processed
+  train:
+      cmd: python -m src.train_mlflow --model hgb --learning-rate 0.05 --max-iter 500 --run-name dvc-train
+      deps:
+        - data/processed
+        - src/train_mlflow.py

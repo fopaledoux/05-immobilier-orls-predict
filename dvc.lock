@@ -32,3 +32,16 @@ stages:
       md5: 673f2653b6c9cb0bea46465168046974.dir
       size: 4467012
       nfiles: 3
+  train:
+    cmd: python -m src.train_mlflow --model hgb --learning-rate 0.05 --max-iter 
+      500 --run-name dvc-train
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 673f2653b6c9cb0bea46465168046974.dir
+      size: 4467012
+      nfiles: 3
+    - path: src/train_mlflow.py
+      hash: md5
+      md5: 4b6bb2d4aafeadcdfe9b6b4d0e0e022d
+      size: 9416
