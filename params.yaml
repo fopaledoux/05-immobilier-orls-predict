@@ -1,0 +1,10 @@
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+
+prepare:
+  # Découpage temporel : on apprend sur le passé, on évalue sur l'année suivante.
+  train_years: [2021, 2022, 2023, 2024]
+  test_years: [2025]
+  # 2026 n'est jamais vu à l'entraînement : il sera rejoué comme trafic de production.
+  production_file: immobilier_2026s1.csv

@@ -1,0 +1,25 @@
+[project]
+name = "immobilier-orls-predict"
+version = "0.1.0"
+description = "Estimation du prix des biens immobiliers du Loiret, pipeline MLOps"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "FOPA Dorcel" }, { name = "LATOUNDJI Farouck" }]
+dependencies = [
+    "cryptography>=43,<44",
+    "dvc[gdrive]>=3.67.1",
+    "pandas>=3.1.2",
+    "pyopenssl==24.2.1",
+    "pyyaml>=6.0.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
